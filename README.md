@@ -19,7 +19,7 @@ The interface supports Ukrainian and English. The demo dataset contains 10 conta
 - **Client:** React 18, TypeScript, Vite, Leaflet / React Leaflet
 - **Server:** Node.js 22, Express, TypeScript
 - **Database:** PostgreSQL 16
-- **Deployment:** Docker Compose; optionally ngrok for a public tunnel
+- **Deployment:** Docker Compose; optionally LocalTunnel for a public tunnel
 
 ## Quick start with Docker
 
@@ -36,7 +36,7 @@ The password in `COMPOSE_DATABASE_URL` must match `POSTGRES_PASSWORD`. Start the
 docker compose up --build
 ```
 
-Open <http://localhost:4000>. The API is available at the same address; its health check is at <http://localhost:4000/api/health>. Compose starts PostgreSQL, the API, and the readings simulator. Ngrok runs as an optional service; set `NGROK_AUTHTOKEN` to create a public tunnel.
+Open <http://localhost:4000>. The API is available at the same address; its health check is at <http://localhost:4000/api/health>. Compose starts PostgreSQL, the API, the readings simulator, and LocalTunnel. Get the public URL with `docker compose logs -f localtunnel`; LocalTunnel assigns a temporary URL that can change when the tunnel restarts. If registration emails should link to the public site, set `APP_BASE_URL` in `.env` to that URL and recreate the API with `docker compose up -d --force-recreate api`.
 
 To stop the services, press `Ctrl+C`, then run `docker compose down`. PostgreSQL data is stored in the Docker volume `postgres_data`; to remove the database and its data, use `docker compose down -v`.
 
@@ -73,18 +73,17 @@ Vite is available at <http://localhost:5173>, and the API runs on port `4000`. C
 | `POSTGRES_PASSWORD` | PostgreSQL user password in Compose | Required |
 | `PORT` | API port | `4000` |
 | `ALERT_THRESHOLD` | Fill percentage threshold for the `full` status and alerts | `85` |
-| `SENSOR_API_KEY` | Bearer token for submitting sensor readings | Unset; if set, send it in `Authorization: Bearer <key>` |
+| `SENSOR_API_KEY` | Bearer token used by the simulator and sensor devices to submit readings | Required for Docker Compose; send it in `Authorization: Bearer <key>` |
 | `SIMULATOR_INTERVAL_MS` | Simulator interval | `15000` |
 | `API_URL` | API address used by the simulator | `http://localhost:4000`; in Compose: `http://api:4000` |
 | `DISCORD_WEBHOOK_URL` | Discord webhook for notifications about full containers | Unset |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE` | SMTP server and TLS settings | Port `587`, `SMTP_SECURE=false` |
 | `SMTP_USER`, `SMTP_PASS` | SMTP credentials | Required for registration and password recovery |
 | `MAIL_FROM` | Sender email address | Required for registration and password recovery |
-| `APP_BASE_URL` | Public base URL used for links in emails | Defaults to `http://localhost:4000` in Compose |
+| `APP_BASE_URL` | Base URL used for links in account emails; set this to the current LocalTunnel URL for public email verification | `http://localhost:4000` |
 | `CORS_ORIGINS` | Comma-separated allowed browser origins | `http://localhost:5173,http://127.0.0.1:5173` |
-| `NGROK_AUTHTOKEN` | ngrok token for a public tunnel | Unset |
 
-Registration is available only when email delivery is configured. Account passwords must be 12–128 characters long. Browser geolocation works on `localhost` or over HTTPS.
+Registration is available only when email delivery is configured. Set `SENSOR_API_KEY` in `.env` before starting Docker Compose; the same key is passed to the API and simulator. Account passwords must be 12–128 characters long. Browser geolocation works on `localhost` or over HTTPS.
 
 Do not commit real passwords, SMTP credentials, or tokens to the repository. Use a local `.env` file and keep it out of version control.
 

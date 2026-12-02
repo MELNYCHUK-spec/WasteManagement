@@ -6,6 +6,8 @@
   <component name="ChangeListManager">
     <list default="true" id="1c1c81f0-7257-45a1-b437-480c506ade79" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docker-compose.yml" beforeDir="false" afterPath="$PROJECT_DIR$/docker-compose.yml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -38,23 +40,23 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.7024146122337882" />
-      <entry key="MS500" value="3.3971551558071207" />
-      <entry key="S2" value="9.053600086424773" />
-      <entry key="S5" value="14.667624251072757" />
-      <entry key="S10" value="17.81363695656328" />
-      <entry key="S30" value="20.4677018952813" />
-      <entry key="S60" value="21.230885618335446" />
-      <entry key="M2" value="22.95330320830604" />
-      <entry key="M5" value="47.691850188253845" />
-      <entry key="M10" value="109.17741027498775" />
-      <entry key="M15" value="165.36877064157756" />
-      <entry key="M30" value="298.3543109717225" />
-      <entry key="H1" value="533.2535161204887" />
-      <entry key="H2" value="938.2240165085283" />
-      <entry key="H4" value="1484.954297779421" />
-      <entry key="D1" value="2542.3927237513712" />
-      <entry key="W1" value="2835.5118226019995" />
+      <entry key="MS100" value="1.1416009166884789" />
+      <entry key="MS500" value="2.8300816569530127" />
+      <entry key="S2" value="4.858430659282203" />
+      <entry key="S5" value="7.059729103675325" />
+      <entry key="S10" value="8.611780635363154" />
+      <entry key="S30" value="10.489105945317004" />
+      <entry key="S60" value="18.255140190950822" />
+      <entry key="M2" value="45.35045173593441" />
+      <entry key="M5" value="108.73920221812604" />
+      <entry key="M10" value="187.8713646813684" />
+      <entry key="M15" value="252.3257930555162" />
+      <entry key="M30" value="398.15140900991497" />
+      <entry key="H1" value="641.6362167377023" />
+      <entry key="H2" value="1052.8114517679533" />
+      <entry key="H4" value="1606.26332759605" />
+      <entry key="D1" value="2679.3617784575486" />
+      <entry key="W1" value="2977.554475839523" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
@@ -76,23 +78,23 @@
       <entry key="W1" value="0.0" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="1.6573634784552438" />
-      <entry key="MS500" value="3.3784137542939856" />
-      <entry key="S2" value="9.040337460133028" />
-      <entry key="S5" value="14.658898411416237" />
-      <entry key="S10" value="17.808319174769185" />
-      <entry key="S30" value="20.46566138424383" />
-      <entry key="S60" value="21.229826140109886" />
-      <entry key="M2" value="22.95260128570119" />
-      <entry key="M5" value="47.68961663810454" />
-      <entry key="M10" value="109.17369133947689" />
-      <entry key="M15" value="165.36468713259833" />
-      <entry key="M30" value="298.3505678945495" />
-      <entry key="H1" value="533.2507328162066" />
-      <entry key="H2" value="938.2221524763988" />
-      <entry key="H4" value="1484.9531198879163" />
-      <entry key="D1" value="2542.392456779757" />
-      <entry key="W1" value="2835.5117817653536" />
+      <entry key="MS100" value="1.1086646425674647" />
+      <entry key="MS500" value="2.8096409251281895" />
+      <entry key="S2" value="4.849357422018473" />
+      <entry key="S5" value="7.054383473931829" />
+      <entry key="S10" value="8.608497316315233" />
+      <entry key="S30" value="10.487750151578322" />
+      <entry key="S60" value="18.253787434813415" />
+      <entry key="M2" value="45.34852163521901" />
+      <entry key="M5" value="108.73645778548645" />
+      <entry key="M10" value="187.86763348523647" />
+      <entry key="M15" value="252.32173966049197" />
+      <entry key="M30" value="398.14762890311806" />
+      <entry key="H1" value="641.6333588878223" />
+      <entry key="H2" value="1052.8095240745045" />
+      <entry key="H4" value="1606.26210807996" />
+      <entry key="D1" value="2679.3615024029773" />
+      <entry key="W1" value="2977.554433629743" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -132,6 +134,7 @@
     &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
     &quot;copilot.chat.legacySessionMetadata.migrated&quot;: &quot;true&quot;,
     &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
     &quot;javascript.preferred.runtime.type.id&quot;: &quot;node&quot;,
     &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
     &quot;last_opened_file_path&quot;: &quot;D:/WebstormProjects/WasteManagement&quot;,
@@ -153,7 +156,7 @@
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-js-predefined-d6986cc7102b-4abd2a77f808-JavaScript-WS-262.11879.105" />
+        <option value="bundled-js-predefined-d6986cc7102b-56aff7b04f6f-JavaScript-WS-263.7307.348" />
       </set>
     </attachedChunks>
   </component>
@@ -187,6 +190,12 @@
       <workItem from="1793726168194" duration="16000" />
       <workItem from="1793813727770" duration="288000" />
       <workItem from="1793814444651" duration="1077000" />
+      <workItem from="1793818198086" duration="718000" />
+      <workItem from="1795735291098" duration="1009000" />
+      <workItem from="1795793810213" duration="27000" />
+      <workItem from="1795793843173" duration="631000" />
+      <workItem from="1795870861929" duration="2000" />
+      <workItem from="1796197448612" duration="2251000" />
     </task>
     <servers />
   </component>

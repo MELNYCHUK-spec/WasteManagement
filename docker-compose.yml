@@ -21,7 +21,7 @@ services:
       PORT: 4000
       DISCORD_WEBHOOK_URL: ${DISCORD_WEBHOOK_URL:-}
       ALERT_THRESHOLD: ${ALERT_THRESHOLD:-85}
-      SENSOR_API_KEY: ${SENSOR_API_KEY:-}
+      SENSOR_API_KEY: ${SENSOR_API_KEY:?Set SENSOR_API_KEY in .env}
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_SECURE: ${SMTP_SECURE:-false}
@@ -44,14 +44,12 @@ services:
     environment:
       API_URL: http://api:4000
       SIMULATOR_INTERVAL_MS: ${SIMULATOR_INTERVAL_MS:-15000}
-      SENSOR_API_KEY: ${SENSOR_API_KEY:-}
+      SENSOR_API_KEY: ${SENSOR_API_KEY:?Set SENSOR_API_KEY in .env}
     depends_on:
       api: { condition: service_healthy }
-  ngrok:
-    image: ngrok/ngrok:latest
-    command: ["http", "api:4000", "--log", "stdout"]
-    environment:
-      NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN:-}
+  localtunnel:
+    image: node:22-alpine
+    command: ["npx", "--yes", "localtunnel", "--port", "4000", "--local-host", "api"]
     restart: always
     depends_on:
       api: { condition: service_healthy }
