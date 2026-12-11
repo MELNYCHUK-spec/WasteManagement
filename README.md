@@ -1,133 +1,28 @@
-# EcoRoute — waste monitoring system
+```mermaid
+sequenceDiagram
+    participant Sim as Симулятор
+    participant API as Серверний API
+    participant DB as PostgreSQL
+    participant Web as Вебзастосунок
+    participant OSRM as OSRM Route
 
-EcoRoute is a web application for monitoring container fill levels and planning waste collection. The dashboard displays containers on a map, current readings, and sensor status; routes are planned from the user's location through critical points.
+    Sim->>API: POST /api/measurements
+    API->>DB: Зберегти вимірювання й оновити стан контейнера
+    DB-->>API: Дані оновленого контейнера
+    API-->>Sim: HTTP 201
 
-The interface supports Ukrainian and English. The demo dataset contains 10 containers in Odesa.
+    Web->>API: GET /api/containers
+    API->>DB: Отримати стан контейнерів
+    DB-->>API: Координати, заповненість і статуси
+    API-->>Web: Перелік контейнерів
 
-## Features
-
-- Container map with search and status filtering;
-- Overview of the total number of containers, full and nearly full containers, and average fill level;
-- Dashboard data refreshes every 15 seconds;
-- Route planning to containers marked as `full`, based on the user's geolocation;
-- Sensor readings ingestion and measurement history;
-- Sensor simulator for demonstrating the system.
-
-## Technologies
-
-- **Client:** React 18, TypeScript, Vite, Leaflet / React Leaflet
-- **Server:** Node.js 22, Express, TypeScript
-- **Database:** PostgreSQL 16
-- **Deployment:** Docker Compose; optionally LocalTunnel for a public tunnel
-
-## Quick start with Docker
-
-Docker Engine or Docker Desktop with Compose is required. Create a `.env` file in the project root with these settings:
-
-```dotenv
-POSTGRES_PASSWORD=replace_with_a_secure_password
-COMPOSE_DATABASE_URL=postgres://eco:replace_with_a_secure_password@db:5432/ecoroute
-SENSOR_API_KEY=replace_with_a_secure_sensor_key
+    Note over Web: Водій запускає побудову маршруту
+    Web->>Web: Відібрати й упорядкувати зупинки
+    Web->>OSRM: Координати водія та впорядкованих зупинок
+    OSRM-->>Web: Геометрія, довжина та розрахункова тривалість
+    Web->>Web: Відобразити маршрут на карті
 ```
 
-The password in `COMPOSE_DATABASE_URL` must match `POSTGRES_PASSWORD`. Start the services:
+## LocalTunnel
 
-```bash
-docker compose up --build
-```
-
-Open <http://localhost:4000>. The API is available at the same address; its health check is at <http://localhost:4000/api/health>. Compose starts PostgreSQL, the API, the readings simulator, and LocalTunnel. Get the public URL with `docker compose logs -f localtunnel`. Anyone with that URL can view the dashboard and read its data.
-
-Set `LOCALTUNNEL_SUBDOMAIN` in `.env` to request a specific subdomain. LocalTunnel reports the assigned URL in its logs.
-
-To stop the services, press `Ctrl+C`, then run `docker compose down`. PostgreSQL data is stored in the Docker volume `postgres_data`; to remove the database and its data, use `docker compose down -v`.
-
-## Local development
-
-Node.js 22+, npm, and an available PostgreSQL 16 instance are required. Create the `ecoroute` database, apply `database/init.sql`, install dependencies, and configure the environment:
-
-```bash
-npm ci
-```
-
-Create a `.env` file with the connection string for your local database and any required settings, for example:
-
-```dotenv
-DATABASE_URL=postgres://eco:password@localhost:5432/ecoroute
-PORT=4000
-ALERT_THRESHOLD=85
-SENSOR_API_KEY=replace_with_a_secure_sensor_key
-```
-
-Start the client and API in development mode:
-
-```bash
-npm run dev
-```
-
-Vite is available at <http://localhost:5173>, and the API runs on port `4000`. You can run the simulator separately with `npm run simulate`. By default, it sends readings to `http://localhost:4000` every 15 seconds.
-
-## Environment variables
-
-| Variable | Description | Default / requirement |
-|---|---|---|
-| `DATABASE_URL` | PostgreSQL connection string for local runs | Required for the API outside Compose |
-| `COMPOSE_DATABASE_URL` | API connection string for the database in Compose | Required when running Compose; the host is usually `db` |
-| `POSTGRES_PASSWORD` | PostgreSQL user password in Compose | Required |
-| `PORT` | API port | `4000` |
-| `ALERT_THRESHOLD` | Fill percentage threshold for the `full` status | `85` |
-| `SENSOR_API_KEY` | Bearer token used by the simulator and sensor devices to submit readings | Required for Docker Compose and for submitting readings locally |
-| `SIMULATOR_INTERVAL_MS` | Simulator interval | `15000` |
-| `API_URL` | API address used by the simulator | `http://localhost:4000`; in Compose: `http://api:4000` |
-| `LOCALTUNNEL_SUBDOMAIN` | Requested public subdomain for LocalTunnel | Random subdomain |
-| `CORS_ORIGINS` | Comma-separated allowed browser origins | `http://localhost:5173,http://127.0.0.1:5173` |
-
-Set `SENSOR_API_KEY` in `.env` before starting Docker Compose. The same key is passed to the API and simulator. Browser geolocation works on `localhost` or over HTTPS.
-
-Keep real passwords and tokens in a local `.env` file outside version control.
-
-## API
-
-Read endpoints are public. To submit a reading, send the configured sensor key in the `Authorization: Bearer <key>` header.
-
-| Method | Path | Description |
-|---|---|---|
-| `GET` | `/api/health` | Check API availability and database connectivity |
-| `GET` | `/api/containers` | List containers and their latest known readings |
-| `GET` | `/api/stats` | Get summary statistics |
-| `GET` | `/api/routes` | List recent saved routes |
-| `GET` | `/api/measurements?containerId=CNT-001` | Get recent readings, optionally for one container |
-| `POST` | `/api/measurements` | Submit a sensor measurement |
-
-Example request body for submitting a reading:
-
-```json
-{
-  "containerId": "CNT-001",
-  "fillPercent": 86,
-  "weightKg": 103.2
-}
-```
-
-`fillPercent` must be a number from 0 to 100, and `weightKg` must be a non-negative number. The `full` status is assigned when `ALERT_THRESHOLD` is reached; `warning` is assigned starting at 70%.
-
-## Project commands
-
-| Command | Description |
-|---|---|
-| `npm run dev` | Start the API and Vite for development |
-| `npm run dev:api` | Start the API with automatic restarts on changes |
-| `npm run dev:web` | Start Vite |
-| `npm run build` | Build the TypeScript API and client application |
-| `npm start` | Start the built server and serve the client files |
-| `npm run simulate` | Start the sensor simulator |
-| `npm run typecheck` | Check client and server types |
-
-## Project structure
-
-```text
-database/   Database schema and SQL migrations
-server/     Express API and routes
-simulator/  Generator for demo sensor readings
-web/src/    React interface, map, and localization
-```
+Set `LOCALTUNNEL_SUBDOMAIN` in `.env` to request a specific subdomain. Run `docker compose logs -f localtunnel` to see the assigned public URL. Anyone with the URL can view the dashboard and read its data.
