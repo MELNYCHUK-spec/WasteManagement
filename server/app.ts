@@ -6,30 +6,21 @@ import healthRouter from './routes/health';
 import measurementsRouter from './routes/measurements';
 import savedRoutesRouter from './routes/savedRoutes';
 import statsRouter from './routes/stats';
-import authRouter from './routes/auth';
-import { requireAuth } from './auth';
-import { timingSafeEqual } from 'node:crypto';
 
 const app = express();
 
 const allowedOrigins = (process.env.CORS_ORIGINS || 'http://localhost:5173,http://127.0.0.1:5173')
   .split(',').map((origin) => origin.trim()).filter(Boolean);
-app.use(cors({ origin: allowedOrigins, credentials: true, methods: ['GET', 'POST'], allowedHeaders: ['Content-Type', 'Authorization'] }));
+app.use(cors({ origin: allowedOrigins, methods: ['GET', 'POST'], allowedHeaders: ['Content-Type', 'Authorization'] }));
 app.use(express.json({ limit: '16kb', strict: true }));
-app.use('/api/auth', authRouter);
 app.use('/api/health', healthRouter);
-app.use('/api', (req, res, next) => {
-  if (req.method === 'POST' && req.path === '/measurements' && process.env.SENSOR_API_KEY) {
-    const supplied = Buffer.from(req.get('authorization')?.replace(/^Bearer\s+/i, '') || '');
-    const expected = Buffer.from(process.env.SENSOR_API_KEY);
-    if (supplied.length === expected.length && timingSafeEqual(supplied, expected)) return next();
-  }
-  return requireAuth(req, res, next);
-});
 app.use('/api/containers', containersRouter);
 app.use('/api/stats', statsRouter);
 app.use('/api/measurements', measurementsRouter);
 app.use('/api/routes', savedRoutesRouter);
+app.use('/api', (_req, res) => {
+  res.status(404).json({ error: 'API endpoint not found' });
+});
 
 const webPath = path.resolve(process.cwd(), 'dist/web');
 app.use(express.static(webPath));

@@ -19,16 +19,8 @@ services:
     environment:
       DATABASE_URL: ${COMPOSE_DATABASE_URL:?Set COMPOSE_DATABASE_URL in .env}
       PORT: 4000
-      DISCORD_WEBHOOK_URL: ${DISCORD_WEBHOOK_URL:-}
       ALERT_THRESHOLD: ${ALERT_THRESHOLD:-85}
       SENSOR_API_KEY: ${SENSOR_API_KEY:?Set SENSOR_API_KEY in .env}
-      SMTP_HOST: ${SMTP_HOST:-}
-      SMTP_PORT: ${SMTP_PORT:-587}
-      SMTP_SECURE: ${SMTP_SECURE:-false}
-      SMTP_USER: ${SMTP_USER:-}
-      SMTP_PASS: ${SMTP_PASS:-}
-      MAIL_FROM: ${MAIL_FROM:-}
-      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:4000}
     ports: ["127.0.0.1:4000:4000"]
     depends_on:
       db: { condition: service_healthy }
@@ -50,6 +42,8 @@ services:
   localtunnel:
     image: node:22-alpine
     command: ["npx", "--yes", "localtunnel", "--port", "4000", "--local-host", "api"]
+    environment:
+      SUBDOMAIN: "${LOCALTUNNEL_SUBDOMAIN:-}"
     restart: always
     depends_on:
       api: { condition: service_healthy }

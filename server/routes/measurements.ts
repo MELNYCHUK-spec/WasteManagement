@@ -1,10 +1,11 @@
 import { Router } from 'express';
+import { timingSafeEqual } from 'node:crypto';
 import { config } from '../config';
 import { pool } from '../db/pool';
 
 const router = Router();
 
-// Public sensor endpoint: cap writes per source IP to limit accidental or abusive floods.
+// Cap writes per source IP to limit accidental or abusive floods.
 const windowMs = 60_000;
 const maxWrites = 120;
 const writes = new Map<string, { count: number; resetAt: number }>();
@@ -41,6 +42,18 @@ router.get('/', async (req, res) => {
 });
 
 router.post('/', async (req, res) => {
+  if (!config.sensorApiKey) {
+    res.status(503).json({ error: 'Sensor API key is not configured' });
+    return;
+  }
+  const token = req.get('authorization')?.match(/^Bearer\s+(\S+)$/i)?.[1] || '';
+  const supplied = Buffer.from(token);
+  const expected = Buffer.from(config.sensorApiKey);
+  if (supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) {
+    res.status(401).json({ error: 'Invalid sensor API key' });
+    return;
+  }
+
   const { containerId, weightKg, fillPercent } = req.body as {
     containerId?: string;
     weightKg?: number;
@@ -59,9 +72,10 @@ router.post('/', async (req, res) => {
     await client.query('BEGIN');
     const status = fillPercent! >= config.alertThreshold ? 'full' : fillPercent! >= 70 ? 'warning' : 'normal';
     const { rows } = await client.query(
-      `UPDATE containers SET fill_percent=$2,status=$3,last_update=NOW(),
-       alert_sent=CASE WHEN $3='full' THEN alert_sent ELSE FALSE END
-       WHERE id=$1 RETURNING *`,
+      `UPDATE containers SET fill_percent=$2,status=$3,last_update=NOW()
+       WHERE id=$1
+       RETURNING id, name, address, latitude, longitude, capacity_kg, fill_percent,
+                 status, waste_type, last_collection, last_update`,
       [containerId, Math.round(fillPercent!), status],
     );
 
@@ -77,24 +91,7 @@ router.post('/', async (req, res) => {
     );
     await client.query('COMMIT');
 
-    const container = rows[0];
-    if (status === 'full' && !container.alert_sent && config.discordWebhookUrl) {
-      try {
-        const response = await fetch(config.discordWebhookUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            content: `🚨 **Контейнер заполнен**\n**${container.name}** (${container.id})\n📍 ${container.address}\n♻️ Заполненность: ${container.fill_percent}% · ${weightKg!.toFixed(1)} кг`,
-          }),
-        });
-        if (!response.ok) throw new Error(`Discord returned HTTP ${response.status}`);
-        await pool.query('UPDATE containers SET alert_sent=TRUE WHERE id=$1', [containerId]);
-      } catch (error) {
-        console.error('Discord webhook error:', error);
-      }
-    }
-
-    res.status(201).json(container);
+    res.status(201).json(rows[0]);
   } catch (error) {
     await client.query('ROLLBACK');
     console.error(error);

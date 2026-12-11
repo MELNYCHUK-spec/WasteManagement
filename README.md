@@ -10,8 +10,7 @@ The interface supports Ukrainian and English. The demo dataset contains 10 conta
 - Overview of the total number of containers, full and nearly full containers, and average fill level;
 - Dashboard data refreshes every 15 seconds;
 - Route planning to containers marked as `full`, based on the user's geolocation;
-- Registration and sign-in with email verification, plus password recovery;
-- Sensor readings ingestion, measurement history, and Discord notifications;
+- Sensor readings ingestion and measurement history;
 - Sensor simulator for demonstrating the system.
 
 ## Technologies
@@ -23,11 +22,12 @@ The interface supports Ukrainian and English. The demo dataset contains 10 conta
 
 ## Quick start with Docker
 
-Docker Engine or Docker Desktop with Compose is required. Create a `.env` file in the project root and set at least these two values:
+Docker Engine or Docker Desktop with Compose is required. Create a `.env` file in the project root with these settings:
 
 ```dotenv
 POSTGRES_PASSWORD=replace_with_a_secure_password
 COMPOSE_DATABASE_URL=postgres://eco:replace_with_a_secure_password@db:5432/ecoroute
+SENSOR_API_KEY=replace_with_a_secure_sensor_key
 ```
 
 The password in `COMPOSE_DATABASE_URL` must match `POSTGRES_PASSWORD`. Start the services:
@@ -36,7 +36,9 @@ The password in `COMPOSE_DATABASE_URL` must match `POSTGRES_PASSWORD`. Start the
 docker compose up --build
 ```
 
-Open <http://localhost:4000>. The API is available at the same address; its health check is at <http://localhost:4000/api/health>. Compose starts PostgreSQL, the API, the readings simulator, and LocalTunnel. Get the public URL with `docker compose logs -f localtunnel`; LocalTunnel assigns a temporary URL that can change when the tunnel restarts. If registration emails should link to the public site, set `APP_BASE_URL` in `.env` to that URL and recreate the API with `docker compose up -d --force-recreate api`.
+Open <http://localhost:4000>. The API is available at the same address; its health check is at <http://localhost:4000/api/health>. Compose starts PostgreSQL, the API, the readings simulator, and LocalTunnel. Get the public URL with `docker compose logs -f localtunnel`. Anyone with that URL can view the dashboard and read its data.
+
+Set `LOCALTUNNEL_SUBDOMAIN` in `.env` to request a specific subdomain. LocalTunnel reports the assigned URL in its logs.
 
 To stop the services, press `Ctrl+C`, then run `docker compose down`. PostgreSQL data is stored in the Docker volume `postgres_data`; to remove the database and its data, use `docker compose down -v`.
 
@@ -54,6 +56,7 @@ Create a `.env` file with the connection string for your local database and any 
 DATABASE_URL=postgres://eco:password@localhost:5432/ecoroute
 PORT=4000
 ALERT_THRESHOLD=85
+SENSOR_API_KEY=replace_with_a_secure_sensor_key
 ```
 
 Start the client and API in development mode:
@@ -62,7 +65,7 @@ Start the client and API in development mode:
 npm run dev
 ```
 
-Vite is available at <http://localhost:5173>, and the API runs on port `4000`. Configure SMTP to use user accounts (see the environment variables below). You can run the simulator separately with `npm run simulate`; by default, it sends readings to `http://localhost:4000` every 15 seconds.
+Vite is available at <http://localhost:5173>, and the API runs on port `4000`. You can run the simulator separately with `npm run simulate`. By default, it sends readings to `http://localhost:4000` every 15 seconds.
 
 ## Environment variables
 
@@ -72,37 +75,27 @@ Vite is available at <http://localhost:5173>, and the API runs on port `4000`. C
 | `COMPOSE_DATABASE_URL` | API connection string for the database in Compose | Required when running Compose; the host is usually `db` |
 | `POSTGRES_PASSWORD` | PostgreSQL user password in Compose | Required |
 | `PORT` | API port | `4000` |
-| `ALERT_THRESHOLD` | Fill percentage threshold for the `full` status and alerts | `85` |
-| `SENSOR_API_KEY` | Bearer token used by the simulator and sensor devices to submit readings | Required for Docker Compose; send it in `Authorization: Bearer <key>` |
+| `ALERT_THRESHOLD` | Fill percentage threshold for the `full` status | `85` |
+| `SENSOR_API_KEY` | Bearer token used by the simulator and sensor devices to submit readings | Required for Docker Compose and for submitting readings locally |
 | `SIMULATOR_INTERVAL_MS` | Simulator interval | `15000` |
 | `API_URL` | API address used by the simulator | `http://localhost:4000`; in Compose: `http://api:4000` |
-| `DISCORD_WEBHOOK_URL` | Discord webhook for notifications about full containers | Unset |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE` | SMTP server and TLS settings | Port `587`, `SMTP_SECURE=false` |
-| `SMTP_USER`, `SMTP_PASS` | SMTP credentials | Required for registration and password recovery |
-| `MAIL_FROM` | Sender email address | Required for registration and password recovery |
-| `APP_BASE_URL` | Base URL used for links in account emails; set this to the current LocalTunnel URL for public email verification | `http://localhost:4000` |
+| `LOCALTUNNEL_SUBDOMAIN` | Requested public subdomain for LocalTunnel | Random subdomain |
 | `CORS_ORIGINS` | Comma-separated allowed browser origins | `http://localhost:5173,http://127.0.0.1:5173` |
 
-Registration is available only when email delivery is configured. Set `SENSOR_API_KEY` in `.env` before starting Docker Compose; the same key is passed to the API and simulator. Account passwords must be 12–128 characters long. Browser geolocation works on `localhost` or over HTTPS.
+Set `SENSOR_API_KEY` in `.env` before starting Docker Compose. The same key is passed to the API and simulator. Browser geolocation works on `localhost` or over HTTPS.
 
-Do not commit real passwords, SMTP credentials, or tokens to the repository. Use a local `.env` file and keep it out of version control.
+Keep real passwords and tokens in a local `.env` file outside version control.
 
 ## API
 
-Protected routes require an active session. The only exception is `POST /api/measurements` when `SENSOR_API_KEY` is configured; it can be called with the sensor's Bearer token.
+Read endpoints are public. To submit a reading, send the configured sensor key in the `Authorization: Bearer <key>` header.
 
 | Method | Path | Description |
 |---|---|---|
 | `GET` | `/api/health` | Check API availability and database connectivity |
-| `POST` | `/api/auth/register` | Register and send a verification email |
-| `GET` | `/api/auth/verify?token=...` | Verify an email address |
-| `POST` | `/api/auth/login` | Sign in |
-| `POST` | `/api/auth/logout` | Sign out |
-| `GET` | `/api/auth/me` | Get the current user |
-| `POST` | `/api/auth/forgot-password` | Request a password reset link |
-| `POST` | `/api/auth/reset-password` | Set a new password using a token |
 | `GET` | `/api/containers` | List containers and their latest known readings |
 | `GET` | `/api/stats` | Get summary statistics |
+| `GET` | `/api/routes` | List recent saved routes |
 | `GET` | `/api/measurements?containerId=CNT-001` | Get recent readings, optionally for one container |
 | `POST` | `/api/measurements` | Submit a sensor measurement |
 
@@ -134,7 +127,7 @@ Example request body for submitting a reading:
 
 ```text
 database/   Database schema and SQL migrations
-server/     Express API, authentication, email, and routes
+server/     Express API and routes
 simulator/  Generator for demo sensor readings
 web/src/    React interface, map, and localization
 ```
